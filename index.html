@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RevValuate - Used Car Price Prediction Platform</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="brand-logo">
+                <span class="gradient-text">RevValuate</span>
+                <span class="logo-badge">ML Engine</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#predictor">Valuation</a>
+                <a href="#insights">EDA Insights</a>
+                <a href="#about">About Model</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Predict Used Car Value with <span class="gradient-text">Machine Learning</span></h1>
+            <p class="hero-subtitle">Input car specifications to receive an instant, data-driven market price estimation based on our trained Ridge Regression model.</p>
+        </section>
+
+        <!-- Predictor Area -->
+        <section id="predictor" class="section-container">
+            <div class="glass-card main-grid">
+                <!-- Form Inputs -->
+                <div class="form-container">
+                    <h2 class="section-title">Car Specifications</h2>
+                    <form id="valuation-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="year">Manufacturing Year</label>
+                                <select id="year" name="year" required>
+                                    <option value="" disabled selected>Select Year</option>
+                                    {% for y in range(2026, 1999, -1) %}
+                                    <option value="{{ y }}">{{ y }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="present_price">Present Showroom Price <span class="label-info">(in Lakhs)</span></label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">₹</span>
+                                    <input type="number" id="present_price" name="present_price" step="0.01" min="0.1" placeholder="e.g. 5.59" required>
+                                    <span class="input-suffix">Lakh</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="kms_driven">Kilometers Driven</label>
+                                <input type="number" id="kms_driven" name="kms_driven" min="0" placeholder="e.g. 45000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="owner">Previous Owners</label>
+                                <select id="owner" name="owner" required>
+                                    <option value="0">0 (First Owner)</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3+</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Fuel Type</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="fuel_type" value="Petrol" checked>
+                                    <span class="radio-custom">Petrol</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="fuel_type" value="Diesel">
+                                    <span class="radio-custom">Diesel</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="fuel_type" value="CNG">
+                                    <span class="radio-custom">CNG</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="seller_type">Seller Type</label>
+                                <select id="seller_type" name="seller_type" required>
+                                    <option value="Dealer">Dealer</option>
+                                    <option value="Individual">Individual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transmission">Transmission</label>
+                                <select id="transmission" name="transmission" required>
+                                    <option value="Manual">Manual</option>
+                                    <option value="Automatic">Automatic</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <span>Calculate Valuation</span>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Prediction Results Display -->
+                <div class="result-container">
+                    <!-- Default Screen -->
+                    <div id="result-placeholder" class="result-placeholder">
+                        <div class="placeholder-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124l-.29-4.821a1.5 1.5 0 00-1.492-1.41H14m1.875-2.25a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm0 0H8.25m4.125 9.75V8.25" />
+                            </svg>
+                        </div>
+                        <h3>Valuation Awaiting Input</h3>
+                        <p>Fill out the specifications form and click "Calculate Valuation" to trigger the predictive model.</p>
+                    </div>
+
+                    <!-- Loader Screen -->
+                    <div id="result-loader" class="result-loader hidden">
+                        <div class="spinner"></div>
+                        <p>Evaluating variables...</p>
+                    </div>
+
+                    <!-- Output Details -->
+                    <div id="result-content" class="result-content hidden">
+                        <div class="valuation-header">
+                            <span class="badge">Estimated Market Value</span>
+                            <h2 id="val-rupees" class="price-val">₹0</h2>
+                            <p class="price-lakhs"><span id="val-lakhs">0.00</span> Lakhs</p>
+                        </div>
+
+                        <div class="valuation-stats">
+                            <div class="stat-card">
+                                <span class="stat-label">Depreciation</span>
+                                <span id="val-deprecation" class="stat-val text-red">0.0%</span>
+                                <span class="stat-desc">From new showroom price</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Vehicle Age</span>
+                                <span id="val-age" class="stat-val text-blue">0 Years</span>
+                                <span class="stat-desc">Years in service</span>
+                            </div>
+                        </div>
+
+                        <div class="model-note">
+                            <svg viewBox="0 0 20 20" fill="currentColor" class="info-icon">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                            <p>Valuation computed using a Ridge Regression model. Actual market price may vary depending on vehicle condition and location.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Insights / Visualizations Section -->
+        <section id="insights" class="section-container">
+            <div class="section-header-row">
+                <div>
+                    <h2 class="grid-section-title">Model Diagnostics & EDA</h2>
+                    <p class="section-description">These visual representations are generated directly from the model training and exploratory data analysis pipeline.</p>
+                </div>
+            </div>
+
+            <div class="insights-grid">
+                <!-- Heatmap -->
+                <div class="glass-card plot-card">
+                    <h3>Feature Correlations</h3>
+                    <p class="plot-desc">A correlation matrix heatmap illustrating the relationships between numerical features like Present Price, Kilometers Driven, and Vehicle Age.</p>
+                    <div class="plot-img-container">
+                        <img src="/outputs/heatmap.png" alt="Feature Correlations Heatmap">
+                    </div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div class="glass-card plot-card">
+                    <h3>Model Feature Impact</h3>
+                    <p class="plot-desc">Absolute magnitude of regression coefficients. Visualizes the positive or negative impact of each standardized feature on the selling price.</p>
+                    <div class="plot-img-container">
+                        <img src="/outputs/feature_importance.png" alt="Feature Importances">
+                    </div>
+                </div>
+
+                <!-- Price Distribution -->
+                <div class="glass-card plot-card">
+                    <h3>Price Distribution</h3>
+                    <p class="plot-desc">Distribution curve showing the density of car prices across the train and test subsets (skewed heavily towards lower budgets).</p>
+                    <div class="plot-img-container">
+                        <img src="/outputs/price_distribution.png" alt="Price Distribution">
+                    </div>
+                </div>
+
+                <!-- Regression Plot -->
+                <div class="glass-card plot-card">
+                    <h3>Actual vs. Predicted Plot</h3>
+                    <p class="plot-desc">A scatter plot comparing actual test prices vs predictions. Perfect predictions align exactly on the dashed diagonal line.</p>
+                    <div class="plot-img-container">
+                        <img src="/outputs/regression_plot.png" alt="Actual vs Predicted Regression Plot">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About section -->
+        <section id="about" class="section-container">
+            <div class="glass-card text-block">
+                <h2>Model Performance Summary</h2>
+                <p>The prediction system uses a <strong>Ridge Regression Regressor</strong>, trained on historical used car sales listings. Categorical fields (Fuel Type, Seller Type, Transmission) are one-hot encoded, and continuous values are normalized to optimize model performance.</p>
+                
+                <div class="metrics-row">
+                    <div class="metric-item">
+                        <span class="metric-label">Model Accuracy ($R^2$ Score)</span>
+                        <span class="metric-value">75.29%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Mean Absolute Error (MAE)</span>
+                        <span class="metric-value">1.49 Lakhs</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-label">Root Mean Squared Error (RMSE)</span>
+                        <span class="metric-value">2.52 Lakhs</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 RevValuate. Built using Python, Scikit-Learn, Flask, and Vanilla CSS.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

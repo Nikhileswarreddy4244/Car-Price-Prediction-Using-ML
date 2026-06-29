@@ -1,0 +1,6 @@
+=== Model Performance Metrics ===
+R2 Score:              0.752872
+Mean Absolute Error:   1.488314 Lakhs
+Root Mean Sq Error:    2.523748 Lakhs
+
+=================================
